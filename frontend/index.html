@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Order Status Integration Hub</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 15px; }
+    th, td { border: 1px solid #ccc; padding: 8px; }
+    th { background-color: #f4f4f4; }
+    .error { color: red; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<h2>Order Status Integration Hub</h2>
+
+<label>Status:</label>
+<select id="status">
+  <option value="">All</option>
+  <option value="Pending">Pending</option>
+  <option value="Processing">Processing</option>
+  <option value="Shipped">Shipped</option>
+  <option value="Completed">Completed</option>
+  <option value="Cancelled">Cancelled</option>
+</select>
+
+<button onclick="loadOrders()">Load Orders</button>
+
+<div id="error" class="error"></div>
+
+<table>
+  <thead>
+  <tr>
+    <th>Order ID</th>
+    <th>Source System</th>
+    <th>Customer</th>
+    <th>Order Date</th>
+    <th>Total Amount</th>
+    <th>Status</th>
+  </tr>
+  </thead>
+  <tbody id="orders"></tbody>
+</table>
+
+<script>
+  async function loadOrders() {
+    const status = document.getElementById("status").value;
+    console.log("Selected status:", status);
+    const error = document.getElementById("error");
+    const tbody = document.getElementById("orders");
+
+    error.textContent = "";
+    tbody.innerHTML = "";
+
+    let url = "/api/orders";
+    if (status) {
+      url = `/api/orders/search?status=${encodeURIComponent(status)}`;
+    }
+
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("API error");
+
+      const data = await res.json();
+      if (data.length === 0) {
+        error.textContent = "No orders found";
+        return;
+      }
+
+      data.forEach(o => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${o.orderId}</td>
+            <td>${o.sourceSystem}</td>
+            <td>${o.customerName}</td>
+            <td>${o.orderDate}</td>
+            <td>${o.totalAmount}</td>
+            <td>${o.status}</td>
+          </tr>
+        `;
+      });
+    } catch {
+      error.textContent = "Failed to load orders";
+    }
+  }
+</script>
+
+</body>
+</html>

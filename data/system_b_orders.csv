@@ -1,0 +1,4 @@
+order_num,client_name,date_placed,total,order_status
+241115-5001,Acme Laboratory Services,11/15/2024,2680.00,4
+241118-5002,MedTech Solutions Inc,11/18/2024,1999.99,2
+241120-5003,HealthFirst Diagnostics,11/20/2024,3100.00,1
